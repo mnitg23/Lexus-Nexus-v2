@@ -6,16 +6,26 @@ import { useAuth } from '../hooks/useAuth';
 
 import { LoginScreen } from '../screens/LoginScreen';
 import { RegisterScreen } from '../screens/RegisterScreen';
+import { HomeScreen } from '../screens/HomeScreen';
 import { TasksScreen } from '../screens/TasksScreen';
 import { CreateTaskScreen } from '../screens/CreateTaskScreen';
 import { TaskDetailScreen } from '../screens/TaskDetailScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
+import { WizardModal } from '../screens/WizardModal';
 
 export type RootStackParamList = {
   Auth: undefined;
   Main: undefined;
+  WizardModal: undefined;
+};
+
+export type AuthStackParamList = {
   Login: undefined;
   Register: undefined;
+};
+
+export type MainStackParamList = {
+  Tabs: undefined;
   Tasks: undefined;
   CreateTask: undefined;
   TaskDetail: { taskId: string };
@@ -23,26 +33,31 @@ export type RootStackParamList = {
 };
 
 export type TabParamList = {
+  HomeTab: undefined;
+  RegisterTab: undefined;
   TasksTab: undefined;
+  CatalogTab: undefined;
   ProfileTab: undefined;
 };
 
-const Stack = createNativeStackNavigator<RootStackParamList>();
+const RootStack = createNativeStackNavigator<RootStackParamList>();
+const AuthStack = createNativeStackNavigator<AuthStackParamList>();
+const MainStack = createNativeStackNavigator<MainStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
 
-const AuthStack = () => (
-  <Stack.Navigator
+const AuthNavigator = () => (
+  <AuthStack.Navigator
     screenOptions={{
       headerShown: false,
     }}
   >
-    <Stack.Screen name="Login" component={LoginScreen} />
-    <Stack.Screen name="Register" component={RegisterScreen} />
-  </Stack.Navigator>
+    <AuthStack.Screen name="Login" component={LoginScreen} />
+    <AuthStack.Screen name="Register" component={RegisterScreen} />
+  </AuthStack.Navigator>
 );
 
 const TasksStack = () => (
-  <Stack.Navigator
+  <MainStack.Navigator
     screenOptions={{
       headerStyle: {
         backgroundColor: '#3B82F6',
@@ -53,26 +68,26 @@ const TasksStack = () => (
       },
     }}
   >
-    <Stack.Screen 
+    <MainStack.Screen 
       name="Tasks" 
       component={TasksScreen}
       options={{ title: 'My Tasks' }} 
     />
-    <Stack.Screen 
+    <MainStack.Screen 
       name="CreateTask" 
       component={CreateTaskScreen}
       options={{ title: 'Create Task' }} 
     />
-    <Stack.Screen 
+    <MainStack.Screen 
       name="TaskDetail" 
       component={TaskDetailScreen}
       options={{ title: 'Task Details' }} 
     />
-  </Stack.Navigator>
+  </MainStack.Navigator>
 );
 
 const ProfileStack = () => (
-  <Stack.Navigator
+  <MainStack.Navigator
     screenOptions={{
       headerStyle: {
         backgroundColor: '#3B82F6',
@@ -83,23 +98,43 @@ const ProfileStack = () => (
       },
     }}
   >
-    <Stack.Screen 
+    <MainStack.Screen 
       name="Profile" 
       component={ProfileScreen}
       options={{ title: 'Profile' }} 
     />
-  </Stack.Navigator>
+  </MainStack.Navigator>
 );
+
+// Placeholder for Catalog tab
+const CatalogScreen = () => {
+  const React = require('react');
+  const { View, Text } = require('react-native');
+  
+  return (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F9FAFB' }}>
+      <Text style={{ fontSize: 18, fontWeight: '600', color: '#374151' }}>Song Catalog</Text>
+      <Text style={{ fontSize: 14, color: '#6B7280', marginTop: 8 }}>Coming soon...</Text>
+    </View>
+  );
+};
 
 const MainTabs = () => (
   <Tab.Navigator
+    initialRouteName="HomeTab"
     screenOptions={({ route }) => ({
       headerShown: false,
       tabBarIcon: ({ focused, color, size }) => {
         let iconName: keyof typeof Ionicons.glyphMap;
 
-        if (route.name === 'TasksTab') {
+        if (route.name === 'HomeTab') {
+          iconName = focused ? 'home' : 'home-outline';
+        } else if (route.name === 'RegisterTab') {
+          iconName = focused ? 'add-circle' : 'add-circle-outline';
+        } else if (route.name === 'TasksTab') {
           iconName = focused ? 'checkbox' : 'checkbox-outline';
+        } else if (route.name === 'CatalogTab') {
+          iconName = focused ? 'library' : 'library-outline';
         } else if (route.name === 'ProfileTab') {
           iconName = focused ? 'person' : 'person-outline';
         } else {
@@ -121,9 +156,24 @@ const MainTabs = () => (
     })}
   >
     <Tab.Screen 
+      name="HomeTab" 
+      component={HomeScreen}
+      options={{ title: 'Home' }} 
+    />
+    <Tab.Screen 
+      name="RegisterTab" 
+      component={RegisterScreen}
+      options={{ title: 'Register' }} 
+    />
+    <Tab.Screen 
       name="TasksTab" 
       component={TasksStack}
       options={{ title: 'Tasks' }} 
+    />
+    <Tab.Screen 
+      name="CatalogTab" 
+      component={CatalogScreen}
+      options={{ title: 'Catalog' }} 
     />
     <Tab.Screen 
       name="ProfileTab" 
@@ -137,12 +187,22 @@ export const AppNavigator = () => {
   const { isAuthenticated, user } = useAuth();
 
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <RootStack.Navigator screenOptions={{ headerShown: false }}>
       {isAuthenticated && user ? (
-        <Stack.Screen name="Main" component={MainTabs} />
+        <>
+          <RootStack.Screen name="Main" component={MainTabs} />
+          <RootStack.Screen 
+            name="WizardModal" 
+            component={WizardModal}
+            options={{ 
+              presentation: 'fullScreenModal',
+              headerShown: false 
+            }}
+          />
+        </>
       ) : (
-        <Stack.Screen name="Auth" component={AuthStack} />
+        <RootStack.Screen name="Auth" component={AuthNavigator} />
       )}
-    </Stack.Navigator>
+    </RootStack.Navigator>
   );
 };

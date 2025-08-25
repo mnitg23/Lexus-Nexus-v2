@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom';
+import { vi } from 'vitest';
 
 // Mock AsyncStorage
 const mockAsyncStorage = {
@@ -26,7 +27,7 @@ vi.mock('@react-navigation/native', () => ({
   useRoute: () => ({
     params: {},
   }),
-  NavigationContainer: ({ children }: { children: React.ReactNode }) => children,
+  NavigationContainer: vi.fn().mockImplementation(({ children }: { children: any }) => ({ children })),
 }));
 
 // Mock Expo modules
@@ -41,36 +42,35 @@ vi.mock('expo-constants', () => ({
 }));
 
 vi.mock('@expo/vector-icons', () => ({
-  Ionicons: ({ name, size, color, ...props }: any) => 
-    <div data-testid={`icon-${name}`} {...props} />,
+  Ionicons: vi.fn().mockImplementation(({ name, size, color, ...props }: any) => ({
+    props: { ...props, 'data-testid': `icon-${name}` }
+  })),
 }));
 
 // Mock React Native components
 vi.mock('react-native', () => ({
   Platform: { OS: 'ios' },
   StyleSheet: { create: (styles: any) => styles },
-  View: ({ children, ...props }: any) => <div {...props}>{children}</div>,
-  Text: ({ children, ...props }: any) => <span {...props}>{children}</span>,
-  TouchableOpacity: ({ children, onPress, ...props }: any) => 
-    <button onClick={onPress} {...props}>{children}</button>,
-  TextInput: (props: any) => <input {...props} />,
-  ScrollView: ({ children, ...props }: any) => <div {...props}>{children}</div>,
-  FlatList: ({ data, renderItem, keyExtractor, ...props }: any) => (
-    <div {...props}>
-      {data?.map((item: any, index: number) => 
-        renderItem({ item, index, key: keyExtractor(item) })
-      )}
-    </div>
-  ),
+  View: vi.fn().mockImplementation(({ children, ...props }: any) => ({ children, props })),
+  Text: vi.fn().mockImplementation(({ children, ...props }: any) => ({ children, props })),
+  TouchableOpacity: vi.fn().mockImplementation(({ children, onPress, ...props }: any) => ({ 
+    children, 
+    props: { ...props, onPress } 
+  })),
+  TextInput: vi.fn().mockImplementation((props: any) => ({ props })),
+  ScrollView: vi.fn().mockImplementation(({ children, ...props }: any) => ({ children, props })),
+  FlatList: vi.fn().mockImplementation(({ data, renderItem, keyExtractor, ...props }: any) => ({
+    props: { ...props, data, renderItem, keyExtractor }
+  })),
   Alert: {
     alert: vi.fn(),
   },
-  KeyboardAvoidingView: ({ children, ...props }: any) => <div {...props}>{children}</div>,
-  RefreshControl: (props: any) => <div {...props} />,
-  ActivityIndicator: (props: any) => <div data-testid="loading" {...props} />,
+  KeyboardAvoidingView: vi.fn().mockImplementation(({ children, ...props }: any) => ({ children, props })),
+  RefreshControl: vi.fn().mockImplementation((props: any) => ({ props })),
+  ActivityIndicator: vi.fn().mockImplementation((props: any) => ({ props: { ...props, 'data-testid': 'loading' } })),
 }));
 
 vi.mock('react-native-safe-area-context', () => ({
-  SafeAreaView: ({ children, ...props }: any) => <div {...props}>{children}</div>,
-  SafeAreaProvider: ({ children }: any) => children,
+  SafeAreaView: vi.fn().mockImplementation(({ children, ...props }: any) => ({ children, props })),
+  SafeAreaProvider: vi.fn().mockImplementation(({ children }: any) => ({ children })),
 }));

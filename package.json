@@ -8,6 +8,8 @@
     "packages/*"
   ],
   "scripts": {
+    "prestart": "npm --prefix apps/mobile ci || npm --prefix apps/mobile install --no-audit --no-fund",
+    "start": "npm --prefix apps/mobile run web",
     "dev": "concurrently \"npm run dev:api\" \"npm run dev:mobile\"",
     "dev:api": "npm run dev --workspace=apps/api",
     "dev:mobile": "npm run dev --workspace=apps/mobile",
